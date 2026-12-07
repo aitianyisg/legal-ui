@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Opening…</title>
+<style>
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; min-height: 100vh;
+         display: grid; place-items: center; color: #1f2933; background: #f5f7fa; }
+  main { max-width: 32rem; padding: 2rem; text-align: center; }
+  a { color: #1f5fbf; }
+</style>
+</head>
+<body>
+<main>
+  <p id="msg">Opening…</p>
+  <p id="alt" hidden>Not opening? <a id="go" href="#">Continue</a></p>
+  <noscript><p>This page needs JavaScript to open the service.</p></noscript>
+</main>
+<script>
+  // Redirect page: reads the current server address from target.txt (updated by link/update.sh) and goes there.
+  // Only a RunPod proxy address is followed, so a changed target.txt cannot send visitors to another site.
+  var ALLOWED = /^https:\/\/[a-z0-9]+-[0-9]{2,5}\.proxy\.runpod\.net\/?$/;
+  var msg = document.getElementById("msg"), alt = document.getElementById("alt"), go = document.getElementById("go");
+  function fail(text) { msg.textContent = text; }
+  fetch("target.txt?t=" + Date.now(), { cache: "no-store" })   // query string bypasses the GitHub Pages cache
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+    .then(function (t) {
+      var url = t.trim();
+      if (!ALLOWED.test(url)) { fail("The saved address is not a valid server address. Please contact the administrator."); return; }
+      go.href = url; alt.hidden = false;
+      location.replace(url);
+    })
+    .catch(function (e) { fail("Could not load the current address (" + e.message + "). Try again in a minute or contact the administrator."); });
+</script>
+</body>
+</html>
